@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habit Tracker — JEE 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F6F2;--surface:#FFFFFF;--border:#E8E6DF;--border2:#D5D2C8;
+  --text:#1A1917;--muted:#6B6860;--hint:#9E9B94;
+  --green:#1D9E75;--green-bg:#E1F5EE;--green-dark:#0F6E56;
+  --amber:#BA7517;--amber-bg:#FAEEDA;
+  --red:#A32D2D;--red-bg:#FCEBEB;
+  --blue:#185FA5;--blue-bg:#E6F1FB;
+  --purple:#534AB7;--purple-bg:#EEEDFE;
+  --radius:10px;--radius-sm:6px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#141412;--surface:#1E1D1A;--border:#2E2D29;--border2:#3D3C37;
+    --text:#F0EDE6;--muted:#9E9B94;--hint:#6B6860;
+    --green-bg:#0A3D2B;--amber-bg:#3D2A05;--red-bg:#3D1010;--blue-bg:#0A2440;--purple-bg:#1E1B4A;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:0 0 80px}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-left h1{font-size:15px;font-weight:600;letter-spacing:-0.02em}
+.topbar-left p{font-size:12px;color:var(--muted);margin-top:1px}
+.badges{display:flex;gap:6px}
+.badge{font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;display:flex;align-items:center;gap:4px}
+.badge-flame{background:var(--amber-bg);color:var(--amber)}
+.badge-xp{background:var(--purple-bg);color:var(--purple)}
+.main{max-width:600px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:4px;margin-bottom:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:4px}
+.tab{flex:1;padding:7px 8px;font-size:12px;font-weight:500;border:none;border-radius:var(--radius-sm);cursor:pointer;background:transparent;color:var(--muted);transition:all .15s;font-family:'DM Sans',sans-serif;text-align:center}
+.tab.active{background:var(--text);color:var(--bg)}
+.view{display:none}.view.active{display:block}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px;text-align:center}
+.stat-n{font-size:18px;font-weight:600;font-family:'DM Mono',monospace;color:var(--text)}
+.stat-l{font-size:10px;color:var(--hint);margin-top:2px;letter-spacing:.02em;text-transform:uppercase}
+.pbar-wrap{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.pbar{height:100%;border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1);background:var(--green)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:12px}
+.card-header{padding:12px 14px;border-bottom:1px solid var(--border);font-size:11px;font-weight:600;color:var(--hint);letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between}
+.habit-row{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;transition:background .1s}
+.habit-row:last-child{border:none}
+.habit-row:active{background:var(--bg)}
+.hcheck{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.hcheck.on{background:var(--green);border-color:var(--green)}
+.hcheck svg{display:none;width:12px;height:12px}
+.hcheck.on svg{display:block}
+.hlabel{flex:1;font-size:13px;line-height:1.35}
+.hlabel.done{text-decoration:line-through;color:var(--hint)}
+.xp-pill{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;background:var(--green-bg);color:var(--green-dark);font-family:'DM Mono',monospace}
+.xp-pill.earned{background:var(--green);color:#fff}
+.section-lbl{font-size:11px;font-weight:600;color:var(--hint);letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px}
+.wday{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 4px;text-align:center}
+.wday.active-day{border-color:var(--blue);border-width:1.5px}
+.wday.great{background:var(--green-bg);border-color:var(--green)}
+.wday.ok{background:var(--amber-bg);border-color:var(--amber)}
+.wday.low{background:var(--red-bg);border-color:var(--red)}
+.wday.future{opacity:.35}
+.wday-name{font-size:9px;font-weight:600;color:var(--hint);letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
+.wday-pct{font-size:14px;font-weight:600;font-family:'DM Mono',monospace;color:var(--text)}
+.wday-xp{font-size:9px;color:var(--muted);margin-top:2px;font-family:'DM Mono',monospace}
+.month-hdr{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px}
+.month-hdr-cell{font-size:9px;font-weight:600;color:var(--hint);text-align:center;padding:2px 0;text-transform:uppercase;letter-spacing:.04em}
+.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:12px}
+.mday{aspect-ratio:1;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;border:1px solid var(--border);background:var(--surface);color:var(--muted)}
+.mday.great{background:var(--green);color:#fff;border-color:var(--green-dark)}
+.mday.ok{background:var(--amber-bg);color:var(--amber);border-color:var(--amber)}
+.mday.low{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.mday.today-cell{outline:2px solid var(--blue);outline-offset:1px}
+.mday.empty{border:none;background:transparent}
+.mday-n{font-weight:600;font-size:11px}
+.mday-pct{font-size:8px;margin-top:1px;font-family:'DM Mono',monospace}
+.edit-row{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.edit-row:last-child{border:none}
+.edit-name{flex:1;font-size:13px;color:var(--text)}
+.xp-ctrl{display:flex;align-items:center;gap:4px}
+.xp-btn{width:24px;height:24px;border:1px solid var(--border2);border-radius:var(--radius-sm);cursor:pointer;background:transparent;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--muted);line-height:1;font-family:'DM Mono',monospace}
+.xp-btn:hover{background:var(--bg)}
+.xp-num{font-size:13px;font-weight:600;min-width:24px;text-align:center;font-family:'DM Mono',monospace;color:var(--text)}
+.xp-unit{font-size:10px;color:var(--hint)}
+.del-btn{width:28px;height:28px;border:1px solid var(--red-bg);border-radius:var(--radius-sm);cursor:pointer;background:transparent;color:var(--red);display:flex;align-items:center;justify-content:center;font-size:14px}
+.del-btn:hover{background:var(--red-bg)}
+.add-row{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--border)}
+.add-row input{flex:1;font-size:13px;padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;outline:none}
+.add-row input:focus{border-color:var(--green)}
+.add-row select{width:72px;font-size:12px;padding:7px 4px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;outline:none}
+.add-btn{padding:7px 14px;background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.add-btn:hover{background:var(--green-dark)}
+.toggle-row{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--border)}
+.toggle{width:38px;height:22px;border-radius:11px;border:1px solid var(--border2);cursor:pointer;position:relative;transition:background .2s,border-color .2s;background:var(--bg);flex-shrink:0}
+.toggle.on{background:var(--green);border-color:var(--green-dark)}
+.toggle-thumb{width:16px;height:16px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.toggle.on .toggle-thumb{left:20px}
+.info-box{padding:10px 14px;background:var(--blue-bg);border-radius:var(--radius-sm);font-size:12px;color:var(--blue);line-height:1.5;margin-bottom:10px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.leg-item{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.leg-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.cel-wrap{display:none;background:linear-gradient(135deg,var(--green-dark),var(--green));border-radius:var(--radius);padding:24px;text-align:center;margin-bottom:14px}
+.cel-wrap.show{display:block}
+.cel-icon{font-size:36px;margin-bottom:8px}
+.cel-title{font-size:18px;font-weight:600;color:#fff;margin-bottom:4px}
+.cel-sub{font-size:13px;color:rgba(255,255,255,.8);margin-bottom:14px}
+.cel-close{background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:var(--radius-sm);padding:6px 16px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.cel-close:hover{background:rgba(255,255,255,.3)}
+.reset-row{display:flex;justify-content:flex-end;margin-top:6px}
+.reset-btn{background:transparent;border:1px solid var(--border2);border-radius:var(--radius-sm);padding:5px 12px;font-size:11px;color:var(--hint);cursor:pointer;font-family:'DM Sans',sans-serif}
+.reset-btn:hover{color:var(--red);border-color:var(--red)}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:var(--hint);margin-bottom:4px;font-family:'DM Mono',monospace}
+@media(max-width:480px){
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .topbar{padding:10px 14px}
+  .badges{gap:4px}
+  .badge{font-size:10px;padding:3px 8px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>Habit Tracker</h1>
+    <p id="hdr-date">Loading...</p>
+  </div>
+  <div class="badges">
+    <div class="badge badge-flame">🔥 <span id="hdr-streak">0</span> days</div>
+    <div class="badge badge-xp">⭐ <span id="hdr-xp">0</span> XP</div>
+  </div>
+</div>
+
+<div class="main">
+  <div id="cel" class="cel-wrap">
+    <div class="cel-icon" id="cel-icon">🎉</div>
+    <div class="cel-title" id="cel-title">Day complete!</div>
+    <div class="cel-sub" id="cel-sub">Every habit done today.</div>
+    <button class="cel-close" onclick="dismissCel()">Keep going →</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="nav('today',this)">Today</button>
+    <button class="tab" onclick="nav('week',this)">Week</button>
+    <button class="tab" onclick="nav('month',this)">Month</button>
+    <button class="tab" onclick="nav('edit',this)">Edit</button>
+  </div>
+
+  <!-- TODAY -->
+  <div id="view-today" class="view active">
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-n" id="t-xp">0/0</div><div class="stat-l">XP today</div></div>
+      <div class="stat"><div class="stat-n" id="t-pct">0%</div><div class="stat-l">Score</div></div>
+      <div class="stat"><div class="stat-n" id="t-done">0/0</div><div class="stat-l">Done</div></div>
+      <div class="stat"><div class="stat-n" id="t-streak">0</div><div class="stat-l">Streak</div></div>
+    </div>
+    <div class="progress-label"><span id="p-label">0 XP earned</span><span id="p-pct">0%</span></div>
+    <div class="pbar-wrap"><div class="pbar" id="t-bar" style="width:0%"></div></div>
+    <div class="card">
+      <div class="card-header"><span>Habits</span><span id="t-summary" style="font-family:'DM Mono',monospace;font-size:10px"></span></div>
+      <div id="checklist"></div>
+    </div>
+    <div class="reset-row"><button class="reset-btn" onclick="resetToday()">↺ Reset today</button></div>
+  </div>
+
+  <!-- WEEK -->
+  <div id="view-week" class="view">
+    <div class="card" style="margin-bottom:12px">
+      <div class="toggle-row">
+        <div class="toggle" id="wknd-toggle" onclick="toggleWeekend()"><div class="toggle-thumb"></div></div>
+        <span>Include weekends in weekly score</span>
+      </div>
+    </div>
+    <div class="stat-grid" style="margin-bottom:12px">
+      <div class="stat"><div class="stat-n" id="w-xp">0</div><div class="stat-l">Week XP</div></div>
+      <div class="stat"><div class="stat-n" id="w-pct">0%</div><div class="stat-l">Score</div></div>
+      <div class="stat"><div class="stat-n" id="w-best">0</div><div class="stat-l">Best day</div></div>
+      <div class="stat"><div class="stat-n" id="w-full">0</div><div class="stat-l">Full days</div></div>
+    </div>
+    <div class="week-grid" id="week-grid"></div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>Great (≥80%)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--amber)"></div>OK (50–79%)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--red-bg);border:1px solid var(--red)"></div>Low (&lt;50%)</div>
+    </div>
+  </div>
+
+  <!-- MONTH -->
+  <div id="view-month" class="view">
+    <div class="stat-grid" style="margin-bottom:12px">
+      <div class="stat"><div class="stat-n" id="m-xp">0</div><div class="stat-l">Month XP</div></div>
+      <div class="stat"><div class="stat-n" id="m-pct">0%</div><div class="stat-l">Consistency</div></div>
+      <div class="stat"><div class="stat-n" id="m-full">0</div><div class="stat-l">Full days</div></div>
+      <div class="stat"><div class="stat-n" id="m-streak">0</div><div class="stat-l">Best streak</div></div>
+    </div>
+    <div class="card" style="padding:10px 10px 6px">
+      <div class="month-hdr" id="month-hdr"></div>
+      <div class="month-grid" id="month-grid"></div>
+    </div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>Full (≥80%)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--amber)"></div>Partial (40–79%)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--red-bg);border:1px solid var(--red)"></div>Low (&lt;40%)</div>
+    </div>
+  </div>
+
+  <!-- EDIT -->
+  <div id="view-edit" class="view">
+    <div class="info-box">💡 XP guide: sleep & study = 8–10 XP · daily habits = 3–5 XP · small wins = 1–2 XP. Higher XP = more impact on your daily score.</div>
+    <div class="card">
+      <div class="card-header"><span>Your habits</span><span id="edit-total-xp" style="font-family:'DM Mono',monospace;font-size:10px"></span></div>
+      <div id="edit-list"></div>
+      <div class="add-row">
+        <input type="text" id="new-name" placeholder="New habit name..." maxlength="50">
+        <select id="new-xp">
+          <option value="1">1 XP</option><option value="2">2 XP</option><option value="3" selected>3 XP</option>
+          <option value="5">5 XP</option><option value="8">8 XP</option><option value="10">10 XP</option>
+        </select>
+        <button class="add-btn" onclick="addHabit()">+ Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const MH=['M','T','W','T','F','S','S'];
+const CEL={
+  day:{icon:'🎉',title:'Day complete!',sub:'Every habit done today. Streak extended!'},
+  week:{icon:'🏆',title:'Week crushed!',sub:'Consistent all week. Real discipline.'},
+  month:{icon:'🌟',title:'Month complete!',sub:'A full month of showing up. Legendary.'}
+};
+
+let habits=[];
+let log={};
+let includeWeekend=false;
+let celShown={day:false,week:false,month:false};
+
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function dateStr(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function totalXP(){return habits.reduce((s,h)=>s+h.xp,0);}
+function dayXP(k){const e=log[k]||{};return habits.reduce((s,h)=>s+(e[h.id]?h.xp:0),0);}
+function dayPct(k){const t=totalXP();return t?Math.round(dayXP(k)/t*100):0;}
+function allTimeXP(){return Object.keys(log).reduce((s,k)=>s+dayXP(k),0);}
+
+function calcStreak(){
+  let s=0;const d=new Date();
+  for(let i=0;i<180;i++){
+    const nd=new Date(d);nd.setDate(d.getDate()-i);
+    if(dayPct(dateStr(nd))>=70)s++;else break;
+  }
+  return s;
+}
+function calcBestStreak(){
+  const d=new Date();let best=0,cur=0;
+  for(let i=29;i>=0;i--){
+    const nd=new Date(d);nd.setDate(d.getDate()-i);
+    if(dayPct(dateStr(nd))>=70){cur++;if(cur>best)best=cur;}else cur=0;
+  }
+  return best;
+}
+
+function save(){
+  localStorage.setItem('ht:habits',JSON.stringify(habits));
+  localStorage.setItem('ht:log',JSON.stringify(log));
+  localStorage.setItem('ht:weekend',includeWeekend?'1':'0');
+}
+
+function load(){
+  try{const h=localStorage.getItem('ht:habits');if(h)habits=JSON.parse(h);}catch(e){}
+  try{const l=localStorage.getItem('ht:log');if(l)log=JSON.parse(l);}catch(e){}
+  try{const w=localStorage.getItem('ht:weekend');if(w)includeWeekend=w==='1';}catch(e){}
+  if(!habits.length){
+    habits=[
+      {id:'h1',name:'Wake up at 8:30 AM',xp:8},
+      {id:'h2',name:'No phone 20 min after waking',xp:5},
+      {id:'h3',name:'10-min morning movement',xp:5},
+      {id:'h4',name:'Write before you quit (maths)',xp:8},
+      {id:'h5',name:'Lunch by 1:00 PM',xp:3},
+      {id:'h6',name:'Phone-free rest at 4 PM',xp:5},
+      {id:'h7',name:'Guitar 6:00–6:30 PM',xp:5},
+      {id:'h8',name:'Maths practice 6:30–8:00 PM',xp:10},
+      {id:'h9',name:'Dinner by 9:30 PM',xp:3},
+      {id:'h10',name:'Sleep by 12:30 AM',xp:8}
+    ];
+  }
+  render();
+}
+
+function render(){
+  renderHeader();
+  renderToday();
+  renderWeek();
+  renderMonth();
+  renderEdit();
+}
+
+function renderHeader(){
+  const d=new Date();
+  document.getElementById('hdr-date').textContent=d.toLocaleDateString('en-IN',{weekday:'long',month:'long',day:'numeric'});
+  document.getElementById('hdr-streak').textContent=calcStreak();
+  document.getElementById('hdr-xp').textContent=allTimeXP();
+}
+
+function renderToday(){
+  const tk=todayStr();
+  const entry=log[tk]||{};
+  const done=habits.filter(h=>entry[h.id]).length;
+  const earned=dayXP(tk);
+  const total=totalXP();
+  const pct=dayPct(tk);
+  document.getElementById('t-xp').textContent=earned+'/'+total;
+  document.getElementById('t-pct').textContent=pct+'%';
+  document.getElementById('t-done').textContent=done+'/'+habits.length;
+  document.getElementById('t-streak').textContent=calcStreak();
+  document.getElementById('t-summary').textContent=done+' of '+habits.length+' done';
+  document.getElementById('p-label').textContent=earned+' XP earned';
+  document.getElementById('p-pct').textContent=pct+'%';
+  const bar=document.getElementById('t-bar');
+  bar.style.width=pct+'%';
+  bar.style.background=pct>=80?'var(--green)':pct>=50?'var(--amber)':'#E24B4A';
+
+  const cl=document.getElementById('checklist');
+  cl.innerHTML='';
+  habits.forEach(h=>{
+    const on=!!entry[h.id];
+    const row=document.createElement('div');
+    row.className='habit-row';
+    row.onclick=()=>toggleHabit(h.id);
+    row.innerHTML=`
+      <div class="hcheck${on?' on':''}">
+        <svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="${on?'display:block':'display:none'}">
+          <polyline points="2,6 5,9 10,3"></polyline>
+        </svg>
+      </div>
+      <span class="hlabel${on?' done':''}">${h.name}</span>
+      <span class="xp-pill${on?' earned':''}">${h.xp}XP</span>`;
+    cl.appendChild(row);
+  });
+
+  if(pct===100&&habits.length>0)triggerCel('day');
+}
+
+function toggleHabit(id){
+  const tk=todayStr();
+  if(!log[tk])log[tk]={};
+  log[tk][id]=!log[tk][id];
+  save();render();
+}
+
+function resetToday(){
+  if(!confirm('Reset all habits for today?'))return;
+  log[todayStr()]={};celShown.day=false;
+  save();render();
+}
+
+function renderWeek(){
+  const today=new Date();
+  const dow=today.getDay();
+  const mo=dow===0?6:dow-1;
+  const monday=new Date(today);monday.setDate(today.getDate()-mo);
+  const toggle=document.getElementById('wknd-toggle');
+  if(includeWeekend)toggle.classList.add('on');else toggle.classList.remove('on');
+
+  let weekXP=0,maxPoss=0,bestXP=0,fullDays=0;
+  const grid=document.getElementById('week-grid');
+  grid.innerHTML='';
+
+  for(let i=0;i<7;i++){
+    const d=new Date(monday);d.setDate(monday.getDate()+i);
+    const k=dateStr(d);
+    const isToday=d.toDateString()===today.toDateString();
+    const isFuture=d>today;
+    const isWeekend=i>=5;
+    const skip=isWeekend&&!includeWeekend;
+    const xp=isFuture?0:dayXP(k);
+    const pct=isFuture?0:dayPct(k);
+    if(!skip&&!isFuture){weekXP+=xp;maxPoss+=totalXP();if(xp>bestXP)bestXP=xp;if(pct>=80)fullDays++;}
+    const cell=document.createElement('div');
+    cell.className='wday';
+    if(isToday)cell.classList.add('active-day');
+    if(isFuture||skip)cell.classList.add('future');
+    else if(pct>=80)cell.classList.add('great');
+    else if(pct>=50)cell.classList.add('ok');
+    else if(Object.keys(log[k]||{}).length>0)cell.classList.add('low');
+    cell.innerHTML=`<div class="wday-name">${DAYS[i]}</div><div class="wday-pct">${isFuture?'—':pct+'%'}</div><div class="wday-xp">${isFuture?'':xp+'xp'}</div>`;
+    grid.appendChild(cell);
+  }
+  const ws=maxPoss?Math.round(weekXP/maxPoss*100):0;
+  document.getElementById('w-xp').textContent=weekXP;
+  document.getElementById('w-pct').textContent=ws+'%';
+  document.getElementById('w-best').textContent=bestXP;
+  document.getElementById('w-full').textContent=fullDays;
+  if(ws>=80&&fullDays>=3)triggerCel('week');
+}
+
+function toggleWeekend(){includeWeekend=!includeWeekend;save();renderWeek();}
+
+function renderMonth(){
+  const today=new Date();
+  const y=today.getFullYear(),m=today.getMonth();
+  const first=new Date(y,m,1);
+  const last=new Date(y,m+1,0);
+  const firstDow=first.getDay();
+  const offset=firstDow===0?6:firstDow-1;
+
+  const mhEl=document.getElementById('month-hdr');
+  mhEl.innerHTML='';
+  MH.forEach(h=>{
+    const d=document.createElement('div');
+    d.className='month-hdr-cell';d.textContent=h;mhEl.appendChild(d);
+  });
+
+  const grid=document.getElementById('month-grid');
+  grid.innerHTML='';
+  let monthXP=0,fullDays=0,bestStr=0,curStr=0;
+
+  for(let i=0;i<offset;i++){
+    const e=document.createElement('div');e.className='mday empty';grid.appendChild(e);
+  }
+  for(let day=1;day<=last.getDate();day++){
+    const dt=new Date(y,m,day);
+    const k=dateStr(dt);
+    const isToday=dt.toDateString()===today.toDateString();
+    const isFuture=dt>today;
+    const pct=isFuture?0:dayPct(k);
+    const xp=isFuture?0:dayXP(k);
+    if(!isFuture&&xp>0)monthXP+=xp;
+    if(!isFuture&&pct>=80){fullDays++;curStr++;if(curStr>bestStr)bestStr=curStr;}else if(!isFuture)curStr=0;
+    const cell=document.createElement('div');
+    cell.className='mday';
+    if(isToday)cell.classList.add('today-cell');
+    if(!isFuture&&xp>0){
+      if(pct>=80)cell.classList.add('great');
+      else if(pct>=40)cell.classList.add('ok');
+      else cell.classList.add('low');
+    }
+    cell.innerHTML=`<span class="mday-n">${day}</span><span class="mday-pct">${!isFuture&&pct>0?pct+'%':''}</span>`;
+    grid.appendChild(cell);
+  }
+  const totalDays=today.getDate();
+  const consistency=totalDays?Math.round(fullDays/totalDays*100):0;
+  document.getElementById('m-xp').textContent=monthXP;
+  document.getElementById('m-pct').textContent=consistency+'%';
+  document.getElementById('m-full').textContent=fullDays;
+  document.getElementById('m-streak').textContent=bestStr;
+  if(consistency>=90&&totalDays>=25)triggerCel('month');
+}
+
+function renderEdit(){
+  const list=document.getElementById('edit-list');
+  const totalP=totalXP();
+  document.getElementById('edit-total-xp').textContent='Total possible: '+totalP+' XP/day';
+  list.innerHTML='';
+  if(!habits.length){
+    list.innerHTML='<div style="padding:12px 14px;font-size:13px;color:var(--hint)">No habits yet — add one below.</div>';
+    return;
+  }
+  habits.forEach((h,i)=>{
+    const row=document.createElement('div');
+    row.className='edit-row';
+    row.innerHTML=`<span class="edit-name">${h.name}</span>
+    <div class="xp-ctrl">
+      <button class="xp-btn" onclick="changeXP(${i},-1)">−</button>
+      <span class="xp-num">${h.xp}</span>
+      <button class="xp-btn" onclick="changeXP(${i},1)">+</button>
+      <span class="xp-unit">XP</span>
+    </div>
+    <button class="del-btn" onclick="deleteHabit(${i})" title="Delete habit">✕</button>`;
+    list.appendChild(row);
+  });
+}
+
+function changeXP(i,d){
+  habits[i].xp=Math.max(1,Math.min(10,habits[i].xp+d));
+  save();render();
+}
+
+function deleteHabit(i){
+  if(!confirm('Delete "'+habits[i].name+'"?'))return;
+  habits.splice(i,1);save();render();
+}
+
+function addHabit(){
+  const n=document.getElementById('new-name').value.trim();
+  const xp=parseInt(document.getElementById('new-xp').value);
+  if(!n){document.getElementById('new-name').focus();return;}
+  habits.push({id:'h'+Date.now(),name:n,xp:xp});
+  document.getElementById('new-name').value='';
+  save();render();
+}
+
+document.getElementById('new-name').addEventListener('keydown',e=>{if(e.key==='Enter')addHabit();});
+
+function triggerCel(type){
+  if(celShown[type])return;
+  celShown[type]=true;
+  const c=CEL[type];
+  document.getElementById('cel-icon').textContent=c.icon;
+  document.getElementById('cel-title').textContent=c.title;
+  document.getElementById('cel-sub').textContent=c.sub;
+  document.getElementById('cel').classList.add('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function dismissCel(){document.getElementById('cel').classList.remove('show');}
+
+function nav(id,btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='week')renderWeek();
+  if(id==='month')renderMonth();
+  if(id==='edit')renderEdit();
+}
+
+load();
+</script>
+</body>
+</html>

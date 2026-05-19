@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 900" role="img" aria-labelledby="title desc">
+  <title id="title">Mobile system gallery piece</title>
+  <desc id="desc">A tall mobile interface study with refined controls and warm light.</desc>
+  <rect width="620" height="900" fill="#111"/>
+  <rect x="88" y="70" width="444" height="760" rx="56" fill="#f8f7f4"/>
+  <rect x="138" y="142" width="344" height="82" rx="26" fill="#000"/>
+  <circle cx="310" cy="380" r="112" fill="#f4b53f"/>
+  <rect x="150" y="574" width="320" height="26" rx="13" fill="#000"/>
+  <rect x="150" y="636" width="230" height="26" rx="13" fill="#6f6c66"/>
+</svg>

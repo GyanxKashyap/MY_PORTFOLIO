@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" role="img" aria-labelledby="title desc">
+  <title id="title">Award showcase panel</title>
+  <desc id="desc">A collage style panel for awards and achievements.</desc>
+  <rect width="900" height="520" fill="#000"/>
+  <rect x="0" y="0" width="280" height="520" fill="#f8f7f4"/>
+  <rect x="280" y="0" width="220" height="520" fill="#14342f"/>
+  <rect x="500" y="0" width="210" height="520" fill="#f4b53f"/>
+  <rect x="710" y="0" width="190" height="520" fill="#eaeaea"/>
+  <circle cx="390" cy="260" r="58" fill="#f4b53f"/>
+  <path d="M70 390c44-92 84-96 126 0" fill="none" stroke="#000" stroke-width="18" stroke-linecap="round"/>
+  <text x="540" y="236" font-family="Arial, sans-serif" font-size="40" font-weight="900" fill="#000">GYAN</text>
+  <text x="540" y="284" font-family="Arial, sans-serif" font-size="40" font-weight="900" fill="#000">BUILDING</text>
+  <text x="540" y="332" font-family="Arial, sans-serif" font-size="40" font-weight="900" fill="#000">JOURNEY</text>
+  <circle cx="802" cy="260" r="92" fill="#f8f7f4"/>
+  <circle cx="802" cy="260" r="64" fill="#9ed3e6"/>
+</svg>

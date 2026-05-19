@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 620" role="img" aria-labelledby="title desc">
+  <title id="title">Portfolio progress preview</title>
+  <desc id="desc">An editorial portfolio progress preview with bold black type and a golden accent block.</desc>
+  <rect width="680" height="620" fill="#f4b53f"/>
+  <text x="58" y="190" font-family="Arial, sans-serif" font-size="92" font-weight="900" fill="#000">PORTFOLIO</text>
+  <text x="58" y="302" font-family="Arial, sans-serif" font-size="92" font-weight="900" fill="#000">PROGRESS</text>
+  <text x="58" y="414" font-family="Arial, sans-serif" font-size="92" font-weight="900" fill="#000">2026</text>
+  <rect x="452" y="78" width="142" height="420" rx="28" fill="#f8f7f4"/>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 620" role="img" aria-labelledby="title desc">
+  <title id="title">Studio artifacts</title>
+  <desc id="desc">A warm editorial composition of design boards, a laptop, and brand swatches.</desc>
+  <rect width="760" height="620" fill="#111"/>
+  <rect x="44" y="48" width="672" height="524" rx="34" fill="#f8f7f4"/>
+  <rect x="82" y="90" width="280" height="360" rx="22" fill="#000"/>
+  <rect x="122" y="132" width="200" height="24" rx="12" fill="#f4b53f"/>
+  <rect x="122" y="184" width="140" height="140" rx="18" fill="#f8f7f4"/>
+  <rect x="388" y="110" width="252" height="170" rx="22" fill="#eaeaea"/>
+  <rect x="416" y="140" width="196" height="16" rx="8" fill="#000"/>
+  <rect x="416" y="176" width="126" height="16" rx="8" fill="#6f6c66"/>
+  <rect x="398" y="328" width="240" height="176" rx="28" fill="#f4b53f"/>
+  <circle cx="514" cy="416" r="54" fill="#000"/>
+  <path d="M90 508c120-80 266-74 438-12" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round"/>
+</svg>

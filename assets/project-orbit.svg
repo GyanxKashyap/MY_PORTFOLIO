@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 620" role="img" aria-labelledby="title desc">
+  <title id="title">Lunar Focus project</title>
+  <desc id="desc">A focused study timer preview with orbiting visuals, timer panels, and productivity elements.</desc>
+  <rect width="920" height="620" fill="#111"/>
+  <circle cx="460" cy="310" r="220" fill="none" stroke="#f4b53f" stroke-width="2"/>
+  <circle cx="460" cy="310" r="110" fill="#f4b53f"/>
+  <circle cx="460" cy="310" r="72" fill="#111"/>
+  <rect x="58" y="68" width="252" height="190" rx="24" fill="#f8f7f4"/>
+  <rect x="610" y="338" width="252" height="214" rx="24" fill="#f8f7f4"/>
+  <rect x="92" y="108" width="154" height="18" rx="9" fill="#000"/>
+  <rect x="92" y="156" width="184" height="64" rx="14" fill="#eaeaea"/>
+  <path d="M650 500c50-104 104-102 162 0" fill="none" stroke="#000" stroke-width="15" stroke-linecap="round"/>
+  <circle cx="680" cy="132" r="48" fill="#f8f7f4"/>
+</svg>

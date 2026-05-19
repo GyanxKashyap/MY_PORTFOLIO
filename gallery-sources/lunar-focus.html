@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Focus Forest - Phase 1</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background:
+        radial-gradient(circle at top left, rgba(168, 85, 247, 0.25), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(34, 211, 238, 0.2), transparent 35%),
+        linear-gradient(135deg, #050816, #0f172a, #020617);
+      overflow-x: hidden;
+      overflow-y: auto;
+      color: white;
+      padding: 20px;
+    }
+
+    .background-glow {
+      position: fixed;
+      width: 700px;
+      height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.15), transparent 70%);
+      filter: blur(120px);
+      animation: glowMove 8s infinite alternate ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes glowMove {
+      from {
+        transform: translate(-80px, -40px);
+      }
+
+      to {
+        transform: translate(80px, 40px);
+      }
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      width: min(1200px, 100%);
+      min-height: 700px;
+      padding: 30px;
+      border-radius: 34px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(22px);
+      box-shadow:
+        0 0 30px rgba(168, 85, 247, 0.2),
+        0 0 60px rgba(34, 211, 238, 0.12),
+        0 10px 50px rgba(0, 0, 0, 0.6);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      align-items: center;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .title {
+      font-size: 2.2rem;
+      font-weight: 900;
+      background: linear-gradient(to right, #22d3ee, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      margin-top: 4px;
+      font-size: 0.95rem;
+    }
+
+    .xp-box {
+      padding: 10px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #22d3ee;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 0 15px rgba(34, 211, 238, 0.15);
+    }
+
+    .left-side {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .right-side {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 520px;
+    }
+
+    .tree-zone {
+      width: min(430px, 100%);
+      height: 420px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      position: relative;
+      margin-bottom: 22px;
+      perspective: 900px;
+    }
+
+    .forest-floor {
+      position: absolute;
+      bottom: 8px;
+      width: 330px;
+      height: 96px;
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(74, 222, 128, 0.48), transparent 23%),
+        radial-gradient(ellipse at 50% 48%, rgba(34, 197, 94, 0.45), rgba(22, 101, 52, 0.78) 56%, transparent 72%);
+      filter: blur(0.2px);
+      box-shadow:
+        0 22px 48px rgba(0, 0, 0, 0.32),
+        0 0 44px rgba(34, 197, 94, 0.18);
+    }
+
+    .forest-floor::before,
+    .forest-floor::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      background: rgba(134, 239, 172, 0.36);
+      filter: blur(1px);
+    }
+
+    .forest-floor::before {
+      width: 58px;
+      height: 8px;
+      left: 64px;
+      top: 32px;
+      transform: rotate(-8deg);
+    }
+
+    .forest-floor::after {
+      width: 72px;
+      height: 10px;
+      right: 58px;
+      top: 44px;
+      transform: rotate(10deg);
+    }
+
+    .pot {
+      width: 118px;
+      height: 40px;
+      background: linear-gradient(to right, #8b5a2b, #5a3217);
+      border-radius: 0 0 28px 28px;
+      position: absolute;
+      bottom: 26px;
+      box-shadow: 0 0 20px rgba(120, 72, 28, 0.38);
+    }
+
+    .pot::before {
+      content: "";
+      position: absolute;
+      left: -12px;
+      right: -12px;
+      top: -12px;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(to right, #a16207, #78350f);
+      box-shadow: 0 0 18px rgba(161, 98, 7, 0.3);
+    }
+
+    .seed {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #22d3ee;
+      position: absolute;
+      bottom: 66px;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.8);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: scale(1.25);
+        opacity: 0.7;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .tree {
+      position: absolute;
+      bottom: 62px;
+      width: 330px;
+      height: 360px;
+      transition:
+        transform 0.8s ease,
+        filter 0.9s ease,
+        opacity 0.9s ease;
+      transform-origin: 50% 100%;
+      filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.28));
+    }
+
+    .tree.living {
+      animation: treeBreath 4.8s infinite ease-in-out;
+    }
+
+    .tree.withered {
+      animation: treeWither 1.15s ease both;
+      filter:
+        drop-shadow(0 14px 18px rgba(0, 0, 0, 0.42))
+        grayscale(0.58)
+        sepia(0.8)
+        saturate(0.65);
+      opacity: 0.82;
+    }
+
+    .trunk {
+      width: 44px;
+      height: 206px;
+      background:
+        linear-gradient(95deg, rgba(255, 255, 255, 0.12), transparent 24%),
+        repeating-linear-gradient(92deg, rgba(40, 20, 8, 0.46) 0 4px, transparent 4px 13px),
+        linear-gradient(to right, #4a2a12, #8a5527 45%, #3d210d);
+      border-radius: 44% 56% 18px 18px;
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow:
+        inset -9px 0 12px rgba(25, 10, 3, 0.44),
+        inset 8px 0 12px rgba(255, 210, 132, 0.08),
+        0 8px 22px rgba(0, 0, 0, 0.34);
+      transition: filter 0.9s ease;
+    }
+
+    .trunk::before,
+    .trunk::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      background: rgba(43, 21, 8, 0.58);
+      transform: rotate(-8deg);
+    }
+
+    .trunk::before {
+      width: 18px;
+      height: 4px;
+      top: 58px;
+      left: 8px;
+      box-shadow:
+        8px 40px 0 rgba(43, 21, 8, 0.44),
+        -2px 92px 0 rgba(43, 21, 8, 0.38);
+    }
+
+    .trunk::after {
+      width: 13px;
+      height: 4px;
+      top: 110px;
+      right: 7px;
+      transform: rotate(12deg);
+      box-shadow: -5px 56px 0 rgba(43, 21, 8, 0.42);
+    }
+
+    .branch {
+      position: absolute;
+      background:
+        linear-gradient(90deg, #3b1c0a, #7b4a22 45%, #2b1407);
+      border-radius: 20px;
+      transform-origin: center left;
+      box-shadow: inset -6px 0 9px rgba(0, 0, 0, 0.22);
+      transition: filter 0.9s ease;
+    }
+
+    .b1 {
+      width: 106px;
+      height: 17px;
+      top: 194px;
+      left: 165px;
+      transform: rotate(-31deg);
+    }
+
+    .b2 {
+      width: 104px;
+      height: 17px;
+      top: 194px;
+      right: 165px;
+      transform: rotate(211deg);
+    }
+
+    .b3 {
+      width: 82px;
+      height: 13px;
+      top: 145px;
+      left: 164px;
+      transform: rotate(-21deg);
+    }
+
+    .b4 {
+      width: 82px;
+      height: 13px;
+      top: 145px;
+      right: 164px;
+      transform: rotate(201deg);
+    }
+
+    .leaf-main,
+    .leaf-left,
+    .leaf-right,
+    .leaf-top,
+    .leaf-back,
+    .leaf-front,
+    .leaf-crown,
+    .leaf-low {
+      position: absolute;
+      border-radius: 46% 54% 45% 55% / 52% 43% 57% 48%;
+      background:
+        radial-gradient(circle at 35% 28%, rgba(220, 252, 231, 0.95), transparent 0 14%, rgba(134, 239, 172, 0.9) 15%, transparent 42%),
+        radial-gradient(circle at 68% 62%, rgba(21, 128, 61, 0.98), transparent 0 42%),
+        radial-gradient(circle at 40% 58%, #22c55e, #15803d 72%, #14532d);
+      box-shadow:
+        inset -18px -20px 28px rgba(20, 83, 45, 0.42),
+        inset 12px 10px 22px rgba(187, 247, 208, 0.18),
+        0 16px 32px rgba(0, 0, 0, 0.18);
+      transform-origin: 50% 70%;
+      transition:
+        background 0.9s ease,
+        filter 0.9s ease,
+        opacity 0.9s ease,
+        transform 0.9s ease;
+      animation: leafRustle 3.4s infinite alternate ease-in-out;
+    }
+
+    .leaf-main {
+      width: 168px;
+      height: 154px;
+      bottom: 128px;
+      left: 82px;
+      z-index: 4;
+    }
+
+    .leaf-left {
+      width: 142px;
+      height: 130px;
+      bottom: 104px;
+      left: 22px;
+      z-index: 3;
+      animation-delay: -0.8s;
+    }
+
+    .leaf-right {
+      width: 142px;
+      height: 130px;
+      bottom: 104px;
+      right: 22px;
+      z-index: 3;
+      animation-delay: -1.3s;
+    }
+
+    .leaf-top {
+      width: 138px;
+      height: 132px;
+      bottom: 214px;
+      left: 96px;
+      z-index: 5;
+      animation-delay: -0.4s;
+    }
+
+    .leaf-back {
+      width: 128px;
+      height: 124px;
+      bottom: 174px;
+      left: 46px;
+      z-index: 2;
+      filter: brightness(0.9);
+      animation-delay: -1.8s;
+    }
+
+    .leaf-front {
+      width: 130px;
+      height: 112px;
+      bottom: 82px;
+      left: 100px;
+      z-index: 6;
+      animation-delay: -2.2s;
+    }
+
+    .leaf-crown {
+      width: 116px;
+      height: 108px;
+      bottom: 190px;
+      right: 56px;
+      z-index: 4;
+      filter: brightness(0.96);
+      animation-delay: -2.6s;
+    }
+
+    .leaf-low {
+      width: 124px;
+      height: 104px;
+      bottom: 74px;
+      left: 54px;
+      z-index: 5;
+      filter: brightness(0.92);
+      animation-delay: -3s;
+    }
+
+    .tree.withered .leaf-main,
+    .tree.withered .leaf-left,
+    .tree.withered .leaf-right,
+    .tree.withered .leaf-top,
+    .tree.withered .leaf-back,
+    .tree.withered .leaf-front,
+    .tree.withered .leaf-crown,
+    .tree.withered .leaf-low {
+      background:
+        radial-gradient(circle at 35% 28%, rgba(254, 243, 199, 0.7), transparent 0 14%, rgba(180, 83, 9, 0.65) 15%, transparent 42%),
+        radial-gradient(circle at 68% 62%, rgba(92, 52, 20, 0.96), transparent 0 42%),
+        radial-gradient(circle at 40% 58%, #92400e, #713f12 72%, #3f2a14);
+      filter: grayscale(0.38) sepia(0.7) brightness(0.76);
+      opacity: 0.54;
+      transform: translateY(22px) scale(0.84) rotate(7deg);
+      animation: none;
+    }
+
+    .tree.withered .trunk,
+    .tree.withered .branch {
+      filter: grayscale(0.3) brightness(0.7);
+    }
+
+    .dead-leaf {
+      --scale: 1;
+      --drift: 100px;
+      position: absolute;
+      width: 16px;
+      height: 10px;
+      background: linear-gradient(135deg, #ca8a04, #713f12);
+      border-radius: 90% 10% 80% 20%;
+      z-index: 4;
+      pointer-events: none;
+      animation: deadLeafFall linear forwards;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    @keyframes treeBreath {
+      0%,
+      100% {
+        filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.28));
+      }
+
+      50% {
+        filter: drop-shadow(0 18px 24px rgba(34, 197, 94, 0.28));
+      }
+    }
+
+    @keyframes treeWither {
+      0% {
+        opacity: 1;
+      }
+
+      35% {
+        opacity: 0.92;
+      }
+
+      100% {
+        opacity: 0.82;
+      }
+    }
+
+    @keyframes leafRustle {
+      from {
+        transform: rotate(-1.2deg) scale(1);
+      }
+
+      to {
+        transform: rotate(1.4deg) scale(1.025);
+      }
+    }
+
+    @keyframes deadLeafFall {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(var(--scale));
+        opacity: 0;
+      }
+
+      12% {
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(190px) translateX(var(--drift)) rotate(310deg) scale(var(--scale));
+        opacity: 0;
+      }
+    }
+
+    #petalContainer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .petal {
+      --scale: 1;
+      --drift: 120px;
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: linear-gradient(to bottom right, #dcfce7, #22c55e);
+      border-radius: 70% 0 70% 0;
+      opacity: 0.9;
+      pointer-events: none;
+      animation: floatPetal linear forwards;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.45);
+    }
+
+    @keyframes floatPetal {
+      0% {
+        transform: translateY(-20px) translateX(0) rotate(0deg) scale(var(--scale));
+        opacity: 0;
+      }
+
+      10% {
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(100vh) translateX(var(--drift)) rotate(360deg) scale(var(--scale));
+        opacity: 0;
+      }
+    }
+
+    .timer {
+      text-align: center;
+      font-size: 4.3rem;
+      font-weight: 900;
+      margin-bottom: 24px;
+      color: white;
+      text-shadow:
+        0 0 12px rgba(34, 211, 238, 0.4),
+        0 0 20px rgba(168, 85, 247, 0.25);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(to right, #22d3ee, #a855f7);
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.5);
+      transition: width 1s linear;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      min-height: 48px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(to right, #22d3ee, #a855f7);
+      color: white;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.35);
+    }
+
+    .timer-settings {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .timer-settings label {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+
+    .timer-settings input {
+      flex: 1;
+      min-width: 80px;
+      padding: 10px;
+      border-radius: 12px;
+      border: none;
+      outline: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    .time-stepper {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 46px minmax(78px, 1fr) 46px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .time-btn {
+      min-width: 46px;
+      min-height: 42px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #e0f2fe;
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .apply-btn {
+      background: linear-gradient(to right, #22d3ee, #0ea5e9);
+      border: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-times {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .preset-btn {
+      min-height: 44px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: #dbeafe;
+      font-weight: 800;
+    }
+
+    .preset-btn.active {
+      background: linear-gradient(to right, rgba(34, 211, 238, 0.92), rgba(34, 197, 94, 0.88));
+      color: white;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.24);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    button {
+      border: none;
+      padding: 14px;
+      border-radius: 18px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.25s;
+      color: white;
+    }
+
+    button:hover {
+      transform: translateY(-3px) scale(1.04);
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(34, 211, 238, 0.65);
+      outline-offset: 3px;
+    }
+
+    .start {
+      background: linear-gradient(to right, #22d3ee, #0ea5e9);
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.4);
+    }
+
+    .pause {
+      background: linear-gradient(to right, #f59e0b, #f97316);
+      box-shadow: 0 0 20px rgba(249, 115, 22, 0.35);
+    }
+
+    .reset {
+      background: linear-gradient(to right, #ec4899, #a855f7);
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.35);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 22px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.03);
+    }
+
+    .card h2 {
+      font-size: 2rem;
+      margin-bottom: 6px;
+      color: #22d3ee;
+      text-shadow: 0 0 15px rgba(34, 211, 238, 0.3);
+    }
+
+    .card p {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    .quote {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+      color: #cbd5e1;
+      line-height: 1.6;
+      margin-bottom: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .level-text {
+      display: flex;
+      justify-content: space-between;
+      color: #94a3b8;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .small-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 30px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .small-progress {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(to right, #22d3ee, #a855f7);
+      box-shadow: 0 0 15px rgba(34, 211, 238, 0.5);
+      transition: width 0.5s;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        align-items: flex-start;
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+        padding: 22px;
+      }
+
+      .right-side {
+        order: -1;
+        min-height: 360px;
+      }
+
+      .tree-zone {
+        height: 330px;
+        transform: scale(0.82);
+        transform-origin: center bottom;
+        margin-bottom: -18px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 12px;
+      }
+
+      .app {
+        border-radius: 24px;
+        padding: 18px;
+      }
+
+      .top,
+      .timer-settings,
+      .mode-switch {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .preset-times {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .timer {
+        font-size: 3rem;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="background-glow"></div>
+  <div id="petalContainer"></div>
+
+  <main class="app" aria-label="Focus Forest timer app">
+    <section class="left-side">
+      <div class="top">
+        <div>
+          <div class="title">Focus Forest</div>
+          <div class="subtitle">Grow while you study 🌱</div>
+        </div>
+
+        <div class="xp-box">
+          ⭐ XP: <span id="xp">0</span>
+        </div>
+      </div>
+
+      <div class="mode-switch" aria-label="Timer mode">
+        <button class="mode-btn active" id="focusModeBtn" type="button" aria-pressed="true" onclick="switchMode('focus')">🌱 Focus Mode</button>
+        <button class="mode-btn" id="countModeBtn" type="button" aria-pressed="false" onclick="switchMode('count')">⏱ Count Up</button>
+      </div>
+
+      <div class="timer-settings">
+        <label for="customMinutes">Focus Minutes</label>
+        <div class="time-stepper">
+          <button class="time-btn" type="button" aria-label="Decrease focus time by 5 minutes" onclick="adjustTime(-5)">-</button>
+          <input type="number" id="customMinutes" min="1" max="300" step="5" value="25" />
+          <button class="time-btn" type="button" aria-label="Increase focus time by 5 minutes" onclick="adjustTime(5)">+</button>
+        </div>
+        <button class="apply-btn" type="button" onclick="applyCustomTime()">Apply</button>
+      </div>
+
+      <div class="preset-times" aria-label="Premade timer settings">
+        <button class="preset-btn active" type="button" data-minutes="25" onclick="setPreset(25)">25 min</button>
+        <button class="preset-btn" type="button" data-minutes="45" onclick="setPreset(45)">45 min</button>
+        <button class="preset-btn" type="button" data-minutes="60" onclick="setPreset(60)">1 hour</button>
+        <button class="preset-btn" type="button" data-minutes="120" onclick="setPreset(120)">2 hours</button>
+      </div>
+
+      <div class="timer" id="timer" aria-live="polite">25:00</div>
+
+      <div class="progress-bar" aria-hidden="true">
+        <div class="progress" id="progress"></div>
+      </div>
+
+      <div class="controls">
+        <button class="start" type="button" onclick="startTimer()">Start</button>
+        <button class="pause" type="button" onclick="pauseTimer()">Pause</button>
+        <button class="reset" type="button" onclick="resetTimer()">Reset</button>
+      </div>
+
+      <div class="stats">
+        <div class="card">
+          <h2 id="streak">0</h2>
+          <p>🔥 Streak</p>
+        </div>
+
+        <div class="card">
+          <h2 id="trees">0</h2>
+          <p>🌳 Trees Grown</p>
+        </div>
+      </div>
+
+      <div class="quote" id="quote">
+        Your future self is built one focus session at a time.
+      </div>
+
+      <div class="level-bar">
+        <div class="level-text">
+          <span>Level <span id="level">1</span></span>
+          <span id="nextLevel">0 / 100 XP</span>
+        </div>
+
+        <div class="small-bar" aria-hidden="true">
+          <div class="small-progress" id="levelProgress"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="right-side" aria-label="Growing tree">
+      <div class="tree-zone">
+        <div class="forest-floor"></div>
+        <div class="pot"></div>
+        <div class="seed" id="seed"></div>
+        <div class="tree" id="tree" style="transform: scale(0)">
+          <div class="trunk"></div>
+
+          <div class="branch b1"></div>
+          <div class="branch b2"></div>
+          <div class="branch b3"></div>
+          <div class="branch b4"></div>
+
+          <div class="leaf-main"></div>
+          <div class="leaf-left"></div>
+          <div class="leaf-right"></div>
+          <div class="leaf-top"></div>
+          <div class="leaf-back"></div>
+          <div class="leaf-front"></div>
+          <div class="leaf-crown"></div>
+          <div class="leaf-low"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let mode = 'focus';
+    let totalTime = 25 * 60;
+    let timeLeft = totalTime;
+    let timer = null;
+    let running = false;
+    let audioContext = null;
+    let witherResetTimer = null;
+
+    let streak = Number(localStorage.getItem('focus_streak')) || 0;
+    let trees = Number(localStorage.getItem('focus_trees')) || 0;
+    let xp = Number(localStorage.getItem('focus_xp')) || 0;
+
+    const timerDisplay = document.getElementById('timer');
+    const progressBar = document.getElementById('progress');
+    const tree = document.getElementById('tree');
+    const treeZone = document.querySelector('.tree-zone');
+    const seed = document.getElementById('seed');
+    const quote = document.getElementById('quote');
+    const customMinutesInput = document.getElementById('customMinutes');
+    const presetButtons = document.querySelectorAll('.preset-btn');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const quotes = [
+      'Small focus sessions create massive results.',
+      'Discipline grows quietly every day.',
+      'Protect your focus like a rare resource.',
+      'Consistency beats motivation.',
+      'One focused hour beats five distracted ones.',
+      'Your tree grows while distractions fade away.',
+      'Deep work changes everything.'
+    ];
+
+    document.getElementById('streak').innerText = streak;
+    document.getElementById('trees').innerText = trees;
+    document.getElementById('xp').innerText = xp;
+
+    function formatDuration(minutes) {
+      if (minutes < 60) {
+        return `${minutes} minute${minutes === 1 ? '' : 's'}`;
+      }
+
+      const hours = Math.floor(minutes / 60);
+      const remainingMinutes = minutes % 60;
+
+      if (remainingMinutes === 0) {
+        return `${hours} hour${hours === 1 ? '' : 's'}`;
+      }
+
+      return `${hours} hour${hours === 1 ? '' : 's'} ${remainingMinutes} minutes`;
+    }
+
+    function focusProgress() {
+      if (mode !== 'focus' || totalTime <= 0) return 0;
+      return Math.min(1, Math.max(0, (totalTime - timeLeft) / totalTime));
+    }
+
+    function shouldWitherCurrentTree() {
+      return mode === 'focus' && totalTime > 0 && timeLeft > 0 && timeLeft < totalTime;
+    }
+
+    function updateModeButtons() {
+      document.getElementById('focusModeBtn').classList.toggle('active', mode === 'focus');
+      document.getElementById('countModeBtn').classList.toggle('active', mode === 'count');
+      document.getElementById('focusModeBtn').setAttribute('aria-pressed', mode === 'focus');
+      document.getElementById('countModeBtn').setAttribute('aria-pressed', mode === 'count');
+    }
+
+    function refreshPresetButtons() {
+      const activeMinutes = Math.floor(totalTime / 60);
+
+      presetButtons.forEach((button) => {
+        button.classList.toggle('active', Number(button.dataset.minutes) === activeMinutes);
+      });
+    }
+
+    function clearDeadLeaves() {
+      document.querySelectorAll('.dead-leaf').forEach((leaf) => leaf.remove());
+    }
+
+    function resetTreeVisual() {
+      tree.classList.remove('withered', 'living');
+      clearDeadLeaves();
+    }
+
+    function createPetals(amount) {
+      if (reducedMotion) return;
+
+      const container = document.getElementById('petalContainer');
+      const existingPetals = document.querySelectorAll('.petal').length;
+
+      if (existingPetals >= 40) return;
+
+      for (let i = 0; i < amount; i++) {
+        const petal = document.createElement('div');
+        const duration = 6 + Math.random() * 5;
+
+        petal.className = 'petal';
+        petal.style.left = Math.random() * 100 + 'vw';
+        petal.style.top = '-20px';
+        petal.style.animationDuration = duration + 's';
+        petal.style.setProperty('--scale', 0.5 + Math.random());
+        petal.style.setProperty('--drift', 60 + Math.random() * 160 + 'px');
+
+        container.appendChild(petal);
+
+        setTimeout(() => {
+          petal.remove();
+        }, duration * 1000 + 600);
+      }
+    }
+
+    function createDeadLeaves(amount) {
+      if (reducedMotion) return;
+
+      for (let i = 0; i < amount; i++) {
+        const leaf = document.createElement('div');
+        const duration = 1.4 + Math.random() * 1.4;
+
+        leaf.className = 'dead-leaf';
+        leaf.style.left = 90 + Math.random() * 150 + 'px';
+        leaf.style.top = 78 + Math.random() * 110 + 'px';
+        leaf.style.animationDuration = duration + 's';
+        leaf.style.animationDelay = Math.random() * 0.35 + 's';
+        leaf.style.setProperty('--scale', 0.75 + Math.random() * 0.7);
+        leaf.style.setProperty('--drift', -85 + Math.random() * 170 + 'px');
+
+        treeZone.appendChild(leaf);
+
+        setTimeout(() => {
+          leaf.remove();
+        }, duration * 1000 + 800);
+      }
+    }
+
+    function witherTree(reason) {
+      if (!shouldWitherCurrentTree()) return false;
+
+      const progress = focusProgress();
+      const displayScale = Math.max(0.2, progress);
+      const sway = Math.sin(Date.now() / 1000) * 2;
+
+      tree.classList.remove('living');
+      tree.classList.add('withered');
+      tree.style.transform = `scale(${displayScale}) rotate(${sway}deg)`;
+      seed.style.display = 'none';
+      createDeadLeaves(reason === 'reset' ? 22 : 16);
+
+      quote.innerText = reason === 'reset'
+        ? 'The tree withered because the session was reset before it finished.'
+        : 'The tree withered because the session was paused before it finished.';
+
+      return true;
+    }
+
+    function setFocusMinutes(minutes) {
+      const safeMinutes = Math.min(300, Math.max(1, Math.floor(minutes)));
+
+      clearInterval(timer);
+      clearTimeout(witherResetTimer);
+      running = false;
+      mode = 'focus';
+      totalTime = safeMinutes * 60;
+      timeLeft = totalTime;
+      customMinutesInput.value = safeMinutes;
+
+      resetTreeVisual();
+      updateModeButtons();
+      updateDisplay();
+      refreshPresetButtons();
+
+      quote.innerText = `Focus session set to ${formatDuration(safeMinutes)}.`;
+    }
+
+    function adjustTime(deltaMinutes) {
+      const currentMinutes = Number(customMinutesInput.value) || Math.floor(totalTime / 60);
+      setFocusMinutes(currentMinutes + deltaMinutes);
+    }
+
+    function setPreset(minutes) {
+      setFocusMinutes(minutes);
+    }
+
+    function updateDisplay() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+
+      timerDisplay.innerText =
+        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+      if (mode === 'count') {
+        return;
+      }
+
+      const progress = focusProgress();
+
+      if (running && Math.random() > 0.7) {
+        createPetals(Math.max(1, Math.floor(progress * 5)));
+      }
+
+      progressBar.style.width = `${progress * 100}%`;
+
+      if (!tree.classList.contains('withered')) {
+        const scale = progress === 0 ? 0 : 0.18 + progress * 0.82;
+        const sway = Math.sin(Date.now() / 1000) * 2;
+        tree.style.transform = `scale(${scale}) rotate(${sway}deg)`;
+        tree.classList.toggle('living', running && progress > 0.05);
+      }
+
+      seed.style.display = progress > 0.05 ? 'none' : 'block';
+    }
+
+    function switchMode(selectedMode) {
+      mode = selectedMode;
+
+      clearInterval(timer);
+      clearTimeout(witherResetTimer);
+      running = false;
+      updateModeButtons();
+      resetTreeVisual();
+
+      if (mode === 'focus') {
+        hardResetTimer('Focus reset. Ready for another session.');
+        return;
+      }
+
+      timeLeft = 0;
+      timerDisplay.innerText = '00:00';
+      progressBar.style.width = '0%';
+      tree.style.transform = 'scale(0)';
+      seed.style.display = 'block';
+      quote.innerText = 'Count your total study time freely ⚡';
+    }
+
+    function applyCustomTime() {
+      const minutes = Number(customMinutesInput.value);
+
+      if (!Number.isFinite(minutes) || minutes < 1) return;
+
+      setFocusMinutes(minutes);
+    }
+
+    function startTimer() {
+      if (running) return;
+
+      clearTimeout(witherResetTimer);
+
+      if (mode === 'focus' && timeLeft <= 0) {
+        timeLeft = totalTime;
+      }
+
+      resetTreeVisual();
+      running = true;
+      unlockAudio();
+      quote.innerText = quotes[Math.floor(Math.random() * quotes.length)];
+
+      timer = setInterval(() => {
+        if (mode === 'focus') {
+          timeLeft = Math.max(0, timeLeft - 1);
+        } else {
+          timeLeft++;
+        }
+
+        updateDisplay();
+
+        if (mode === 'focus' && timeLeft <= 0) {
+          completeSession();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      const shouldWither = shouldWitherCurrentTree();
+
+      clearInterval(timer);
+      running = false;
+
+      if (shouldWither) {
+        witherTree('pause');
+        return;
+      }
+
+      quote.innerText = 'Paused. Come back and keep growing 🌱';
+    }
+
+    function hardResetTimer(message) {
+      clearInterval(timer);
+      clearTimeout(witherResetTimer);
+      running = false;
+      timeLeft = mode === 'focus' ? totalTime : 0;
+
+      resetTreeVisual();
+      updateDisplay();
+      refreshPresetButtons();
+
+      tree.style.transform = 'scale(0)';
+      seed.style.display = 'block';
+      progressBar.style.width = '0%';
+      quote.innerText = mode === 'focus'
+        ? message || 'Focus reset. Ready for another session.'
+        : 'Count-up reset. Ready when you are.';
+    }
+
+    function resetTimer() {
+      const shouldWither = shouldWitherCurrentTree();
+
+      clearInterval(timer);
+      running = false;
+
+      if (shouldWither) {
+        witherTree('reset');
+        clearTimeout(witherResetTimer);
+        witherResetTimer = setTimeout(() => {
+          hardResetTimer('Focus reset. Ready for another session.');
+        }, 1400);
+        return;
+      }
+
+      hardResetTimer('Focus reset. Ready for another session.');
+    }
+
+    function completeSession() {
+      clearInterval(timer);
+      running = false;
+      timeLeft = 0;
+
+      streak++;
+      trees++;
+      xp += 25;
+
+      localStorage.setItem('focus_streak', streak);
+      localStorage.setItem('focus_trees', trees);
+      localStorage.setItem('focus_xp', xp);
+
+      document.getElementById('streak').innerText = streak;
+      document.getElementById('trees').innerText = trees;
+      document.getElementById('xp').innerText = xp;
+
+      progressBar.style.width = '100%';
+      resetTreeVisual();
+      tree.style.transform = 'scale(1)';
+      tree.classList.add('living');
+      seed.style.display = 'none';
+      quote.innerText = '🌳 Session complete! Your tree fully grew.';
+
+      updateLevelSystem();
+      createPetals(24);
+      playCompletionSound();
+    }
+
+    function updateLevelSystem() {
+      const level = Math.floor(xp / 100) + 1;
+      const currentXP = xp % 100;
+
+      document.getElementById('level').innerText = level;
+      document.getElementById('nextLevel').innerText = `${currentXP} / 100 XP`;
+      document.getElementById('levelProgress').style.width = `${currentXP}%`;
+    }
+
+    function unlockAudio() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+
+      if (!AudioContext) return;
+      if (!audioContext) audioContext = new AudioContext();
+      if (audioContext.state === 'suspended') audioContext.resume();
+    }
+
+    function playCompletionSound() {
+      if (!audioContext) return;
+
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(660, audioContext.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(990, audioContext.currentTime + 0.18);
+
+      gain.gain.setValueAtTime(0.001, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.24, audioContext.currentTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.35);
+
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start();
+      oscillator.stop(audioContext.currentTime + 0.36);
+    }
+
+    if (!reducedMotion) {
+      createPetals(12);
+      setInterval(() => createPetals(4), 3500);
+    }
+
+    updateDisplay();
+    updateLevelSystem();
+    refreshPresetButtons();
+  </script>
+</body>
+</html>

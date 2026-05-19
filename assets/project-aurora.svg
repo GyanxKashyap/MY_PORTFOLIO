@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 620" role="img" aria-labelledby="title desc">
+  <title id="title">HabitOS project</title>
+  <desc id="desc">A productivity habit tracker preview with daily tasks, streaks, and dashboard elements.</desc>
+  <rect width="920" height="620" fill="#0b0b0b"/>
+  <rect x="42" y="42" width="836" height="536" rx="34" fill="#f8f7f4"/>
+  <rect x="82" y="88" width="250" height="400" rx="140" fill="#111"/>
+  <path d="M146 422c62-210 120-210 181 0" fill="#f4b53f"/>
+  <rect x="382" y="100" width="390" height="54" rx="10" fill="#000"/>
+  <rect x="382" y="190" width="210" height="210" rx="20" fill="#eaeaea"/>
+  <rect x="622" y="190" width="150" height="210" rx="20" fill="#f4b53f"/>
+  <rect x="382" y="438" width="390" height="18" rx="9" fill="#000"/>
+  <rect x="382" y="478" width="250" height="18" rx="9" fill="#6f6c66"/>
+</svg>

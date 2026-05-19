@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" role="img" aria-labelledby="title desc">
+  <title id="title">Launch identity gallery piece</title>
+  <desc id="desc">A gallery wall with large campaign visuals in black, cream, and gold.</desc>
+  <rect width="900" height="520" fill="#f8f7f4"/>
+  <rect x="58" y="58" width="246" height="364" rx="28" fill="#000"/>
+  <rect x="328" y="108" width="214" height="264" rx="28" fill="#f4b53f"/>
+  <rect x="566" y="58" width="276" height="364" rx="28" fill="#111"/>
+  <path d="M98 346h166M98 302h126M606 144h196M606 190h116" stroke="#f8f7f4" stroke-width="18" stroke-linecap="round"/>
+</svg>
