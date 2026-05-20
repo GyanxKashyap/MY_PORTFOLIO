@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 620" role="img" aria-labelledby="title desc">
+  <title id="title">Snake Game project</title>
+  <desc id="desc">A premium arcade-style snake game preview with grid, score panel, and glowing snake trail.</desc>
+  <defs>
+    <linearGradient id="snakeBg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#070707"/>
+      <stop offset=".55" stop-color="#171717"/>
+      <stop offset="1" stop-color="#f4b53f"/>
+    </linearGradient>
+    <linearGradient id="snakeGlow" x1="0" x2="1">
+      <stop offset="0" stop-color="#f4b53f"/>
+      <stop offset="1" stop-color="#77e0a3"/>
+    </linearGradient>
+  </defs>
+  <rect width="920" height="620" fill="url(#snakeBg)"/>
+  <rect x="52" y="52" width="816" height="516" rx="34" fill="#0f0f0f" stroke="#f8f7f4" stroke-opacity=".18"/>
+  <g stroke="#f8f7f4" stroke-opacity=".09" stroke-width="1">
+    <path d="M112 92v436M172 92v436M232 92v436M292 92v436M352 92v436M412 92v436M472 92v436M532 92v436M592 92v436M652 92v436M712 92v436M772 92v436"/>
+    <path d="M92 112h736M92 172h736M92 232h736M92 292h736M92 352h736M92 412h736M92 472h736"/>
+  </g>
+  <rect x="112" y="112" width="250" height="68" rx="18" fill="#f8f7f4"/>
+  <text x="137" y="156" font-family="Arial, sans-serif" font-size="28" font-weight="900" fill="#000">SNAKE GAME</text>
+  <rect x="656" y="112" width="152" height="68" rx="18" fill="#f4b53f"/>
+  <text x="686" y="156" font-family="Arial, sans-serif" font-size="28" font-weight="900" fill="#000">0120</text>
+  <path d="M174 416h92v-62h94v-66h100v-68h126" fill="none" stroke="url(#snakeGlow)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="624" cy="220" r="24" fill="#77e0a3"/>
+  <circle cx="706" cy="398" r="26" fill="#f4b53f"/>
+  <circle cx="190" cy="414" r="9" fill="#000"/>
+  <circle cx="227" cy="414" r="9" fill="#000"/>
+  <text x="112" y="530" font-family="Arial, sans-serif" font-size="30" font-weight="900" fill="#f8f7f4">LOGIC • COLLISION • SCORE</text>
+</svg>
