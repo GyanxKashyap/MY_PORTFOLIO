@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 620" role="img" aria-labelledby="title desc">
+  <title id="title">LIMITLESS project preview</title>
+  <desc id="desc">A dark anime-inspired interface with hand tracking, voice commands, domain effects, and 3D summons.</desc>
+  <defs>
+    <radialGradient id="domainGlow" cx="50%" cy="44%" r="64%">
+      <stop offset="0%" stop-color="#8cc8ff" stop-opacity="0.95"/>
+      <stop offset="34%" stop-color="#5a50ff" stop-opacity="0.5"/>
+      <stop offset="70%" stop-color="#170926" stop-opacity="0.86"/>
+      <stop offset="100%" stop-color="#030308"/>
+    </radialGradient>
+    <linearGradient id="purpleRed" x1="0%" x2="100%" y1="0%" y2="100%">
+      <stop offset="0%" stop-color="#4bc7ff"/>
+      <stop offset="48%" stop-color="#9b5cff"/>
+      <stop offset="100%" stop-color="#ff355d"/>
+    </linearGradient>
+    <linearGradient id="hudGold" x1="0%" x2="100%">
+      <stop offset="0%" stop-color="#fff3a1"/>
+      <stop offset="100%" stop-color="#f4b53f"/>
+    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="920" height="620" fill="#030308"/>
+  <rect width="920" height="620" fill="url(#domainGlow)"/>
+  <g opacity="0.18" stroke="#ffffff" stroke-width="1">
+    <path d="M0 110H920M0 220H920M0 330H920M0 440H920M0 550H920"/>
+    <path d="M115 0V620M230 0V620M345 0V620M460 0V620M575 0V620M690 0V620M805 0V620"/>
+  </g>
+  <circle cx="460" cy="306" r="188" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2"/>
+  <circle cx="460" cy="306" r="126" fill="none" stroke="#89d7ff" stroke-opacity="0.45" stroke-width="3"/>
+  <circle cx="460" cy="306" r="74" fill="none" stroke="#ff426f" stroke-opacity="0.36" stroke-width="2"/>
+  <g filter="url(#softGlow)">
+    <circle cx="392" cy="284" r="46" fill="#42bfff" opacity="0.9"/>
+    <circle cx="528" cy="284" r="46" fill="#ff335d" opacity="0.86"/>
+    <circle cx="460" cy="352" r="58" fill="url(#purpleRed)" opacity="0.94"/>
+  </g>
+  <g transform="translate(320 174)" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" opacity="0.82">
+    <path d="M95 124c-12-26-17-58-7-83 4-9 16-8 19 2 7 22 12 48 18 70" stroke-width="10"/>
+    <path d="M132 116c-1-32 2-69 13-96 4-11 19-10 22 2 6 27 4 63 3 95" stroke-width="10"/>
+    <path d="M174 119c6-27 17-57 32-80 7-10 21-5 21 7 1 30-11 60-21 85" stroke-width="10"/>
+    <path d="M211 140c13-20 29-40 46-55 8-7 20 1 17 12-8 27-29 49-48 67" stroke-width="10"/>
+    <path d="M91 125c36 31 72 44 122 39 28-3 50 21 42 49-8 29-37 48-75 48-56 0-93-27-111-69-11-25-5-51 22-67Z" stroke-width="12"/>
+  </g>
+  <g transform="translate(56 58)">
+    <rect width="205" height="96" rx="24" fill="#080812" fill-opacity="0.82" stroke="#ffffff" stroke-opacity="0.16"/>
+    <text x="24" y="35" fill="url(#hudGold)" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="900" letter-spacing="3">SYSTEM HUD</text>
+    <text x="24" y="67" fill="#f8f7f4" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="900">HAND TRACKING</text>
+  </g>
+  <g transform="translate(650 58)">
+    <rect width="214" height="96" rx="24" fill="#080812" fill-opacity="0.82" stroke="#ffffff" stroke-opacity="0.16"/>
+    <text x="24" y="35" fill="url(#hudGold)" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="900" letter-spacing="3">VOICE READY</text>
+    <text x="24" y="67" fill="#f8f7f4" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="900">DOMAIN EXPANSION</text>
+  </g>
+  <g transform="translate(58 438)">
+    <rect width="804" height="106" rx="28" fill="#05050b" fill-opacity="0.78" stroke="#ffffff" stroke-opacity="0.16"/>
+    <text x="28" y="44" fill="#f8f7f4" font-family="Inter, Arial, sans-serif" font-size="46" font-weight="900" letter-spacing="2">LIMITLESS</text>
+    <text x="30" y="75" fill="#d9d5cc" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="800">MediaPipe Hands • Web Speech API • Three.js • Cinematic techniques</text>
+  </g>
+</svg>
